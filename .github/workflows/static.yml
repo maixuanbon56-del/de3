@@ -1,0 +1,42 @@
+name: Deploy JPT De 3
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'de3-web-va-anh.zip'
+      - 'de3-audio.zip'
+      - '.github/workflows/static.yml'
+  workflow_dispatch:
+concurrency:
+  group: jpt-de3-pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/configure-pages@v5
+      - name: Assemble and verify the practice site
+        run: |
+          mkdir -p site
+          unzip -q de3-web-va-anh.zip -d site
+          unzip -q de3-audio.zip -d site
+          test -s site/index.html
+          test -s site/data/data-v200.js
+          test -s site/assets/img/i200.jpg
+          test -s site/assets/audio/a001.mp3
+          touch site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v5
+        id: publish
